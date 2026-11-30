@@ -1,0 +1,110 @@
+# A measurement, on a disposable branch: what the judge's six checkers need, on a hosted machine, for the two
+# longest record colourings of this goal, written as tools/make_answer.py writes them in stretches of 5,000
+# numbers. The colourings are the registry's certificates, fetched from Leaps in Bounds at its pinned commit on
+# the runner and compared by hash; they are their finders' work and are not committed here. What is judged is
+# the goal's check alone, `Sums.ok`, and not a problem of the goal: nothing is registered, nothing is under
+# Proofs/ in the repository, and nothing on master changes. The run holds no secret and its token can only read
+# this repository.
+name: trial-ten-colours
+
+on:
+  push:
+    branches: ["trial/ten-colours"]
+
+permissions:
+  contents: read
+
+jobs:
+  record:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { kind: schur, family: schur, colours: 10, numbers: 62373, sha: f9bcad7f9954735fd463fc9328e49590d328bc56b7c365ff6bd779b13c1f7c1b }
+          - { kind: weak, family: weak-schur, colours: 10, numbers: 75993, sha: fed18021c9cc1ea29585e0fb538a1e418b72e6e5b9ba56351427235071bbda90 }
+    name: ${{ matrix.family }}, ${{ matrix.colours }} colours, ${{ matrix.numbers }} numbers
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      LEAN_VERSION: "4.36.0"
+      # sha256 of lean-4.36.0-linux.tar.zst as published with the release, compared again here.
+      LEAN_SHA256: "2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: The challenges match the manifests
+        run: python3 tools/make_challenges.py --check
+
+      - name: Install the pinned Lean release and the sandbox tool
+        run: |
+          set -euo pipefail
+          curl -sSfL "https://github.com/leanprover/lean4/releases/download/v${LEAN_VERSION}/lean-${LEAN_VERSION}-linux.tar.zst" -o "$RUNNER_TEMP/lean.tar.zst"
+          echo "${LEAN_SHA256}  $RUNNER_TEMP/lean.tar.zst" | sha256sum -c -
+          # Outside the home directory: the sandbox hides home directories.
+          sudo mkdir -p /opt/lean
+          sudo tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C /opt/lean --strip-components=1
+          # The machine lists package sources that have nothing to do with us, and one of them failing must not fail this.
+          sudo apt-get update -qq || echo "apt-get update reported errors; installing anyway"
+          sudo apt-get install -y -qq bubblewrap
+          echo "/opt/lean/bin" >> "$GITHUB_PATH"
+
+      - name: Let the sandbox start
+        run: |
+          # Ubuntu 24.04 refuses unprivileged user namespaces unless a profile allows the program.
+          # The narrow fix is a profile for this one executable. The broad one is a system setting.
+          probe() { bwrap --unshare-user --ro-bind / / true 2>/dev/null; }
+          if probe; then echo "the sandbox starts as the machine comes"; exit 0; fi
+          printf 'abi <abi/4.0>,\ninclude <tunables/global>\nprofile bwrap /usr/bin/bwrap flags=(unconfined) {\n  userns,\n}\n' | sudo tee /etc/apparmor.d/bwrap > /dev/null
+          sudo apparmor_parser -r /etc/apparmor.d/bwrap || true
+          if probe; then echo "the sandbox starts with a profile for bwrap alone"; exit 0; fi
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          if probe; then echo "the sandbox starts only with the system-wide setting relaxed"; exit 0; fi
+          echo "the sandbox cannot start on this machine"; exit 1
+
+      - name: Fetch Mathlib at the pinned revision, with its build cache
+        # The one step that runs a dependency's code with the network. It runs before anything of
+        # this goal is built, on a machine that is thrown away.
+        run: |
+          set -euo pipefail
+          lake exe cache get
+          git diff --exit-code lake-manifest.json || { echo "fetching changed the pins"; exit 1; }
+
+      - name: Check that the build's sandbox is in force
+        run: bash tools/build.sh --check-sandbox
+
+      - name: Fetch the registry's certificate and compare its hash
+        env:
+          REGISTRY_COMMIT: "452e0ccfd7b0ce142ec0bdd91331ea91486b3632"
+        run: |
+          set -euo pipefail
+          curl -sSfL "https://raw.githubusercontent.com/daniel-munro/leaps-in-bounds/${REGISTRY_COMMIT}/certificates/${{ matrix.family }}/${{ matrix.family }}-${{ matrix.colours }}-lower-${{ matrix.numbers }}.txt" -o "$RUNNER_TEMP/colouring.txt"
+          echo "${{ matrix.sha }}  $RUNNER_TEMP/colouring.txt" | sha256sum -c -
+
+      - name: Write the answer with the goal's own tool, and the statement it answers, on this machine only
+        run: |
+          set -euo pipefail
+          test ! -e Proofs
+          mkdir Proofs
+          python3 tools/make_answer.py "$RUNNER_TEMP/colouring.txt" ${{ matrix.kind }}_${{ matrix.colours }}_ge_${{ matrix.numbers }} --piece 5000 --plain trial > Proofs/trial.lean
+          wc -c Proofs/trial.lean
+          grep -c "decide +kernel" Proofs/trial.lean
+          WEAK=$([ "${{ matrix.kind }}" = weak ] && echo true || echo false)
+          printf 'import Sums\n\ntheorem Sums.trial : ∃ ms : List Nat, ms.length = %s ∧ Sums.ok %s ms %s = true := sorry\n' "${{ matrix.colours }}" "$WEAK" "${{ matrix.numbers }}" > Problems/trial.lean
+          cat Problems/trial.lean
+          printf '%s' '{"challenge_module": "Problems.trial", "solution_module": "Proofs.trial", "theorem_names": ["Sums.trial"], "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]}' > "$RUNNER_TEMP/job.json"
+
+      - name: Judge it with six kernels, every line with its time, and the memory in use every ten seconds
+        run: |
+          set -euo pipefail
+          start=$(date +%s)
+          ( while true; do
+              printf '%6d s  MEMORY used %s MiB of %s MiB; largest process: %s\n' "$(( $(date +%s) - start ))" \
+                "$(free -m | awk 'NR==2 {print $3}')" "$(free -m | awk 'NR==2 {print $2}')" \
+                "$(ps -eo rss,comm --sort=-rss | awk 'NR==2 {printf "%s with %d MiB", $2, $1/1024}')"
+              sleep 10
+            done ) &
+          bash tools/build.sh --judge "$RUNNER_TEMP/job.json" 2>&1 \
+            | while IFS= read -r line; do printf '%6d s  %s\n' "$(( $(date +%s) - start ))" "$line"; done
+          echo "judged after $(( $(date +%s) - start )) s"
