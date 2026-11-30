@@ -8,6 +8,8 @@ a to z. This is how the registry Leaps in Bounds writes a colouring. Line breaks
 PROBLEM is the problem's id: `schur_6_ge_539` asks for a colouring of 1 … 539 with 6 colours in which no colour
 holds x, y and x + y, and `weak_7_ge_2155` for one of 1 … 2155 with 7 colours in which no colour holds two
 different numbers and their sum. The colouring may be longer than the problem asks; its first numbers are used.
+The two small problems are taken by their names: `small_schur` (1 … 4 with 2 colours) and `small_weak` (1 … 8 with
+2 colours, the weak form).
 
 Before it writes anything the script checks the colouring itself, with a few lines that share nothing with Lean,
 and stops if a colour is out of range or a class has a partner, saying where.
@@ -31,9 +33,11 @@ if "--plain" in sys.argv: args.remove(opt("--plain"))
 if len(args) != 2: sys.exit(__doc__)
 path, problem = args
 piece, plain = int(opt("--piece", "2000")), opt("--plain")
+SMALL = {"small_schur": (False, 2, 4), "small_weak": (True, 2, 8)}
 m = re.fullmatch(r"(schur|weak)_(\d+)_ge_(\d+)", problem)
-if not m: sys.exit("the problem's id is not of the form schur_<k>_ge_<n> or weak_<k>_ge_<n>: " + problem)
-weak, k, N = m.group(1) == "weak", int(m.group(2)), int(m.group(3))
+if problem in SMALL: weak, k, N = SMALL[problem]
+elif m: weak, k, N = m.group(1) == "weak", int(m.group(2)), int(m.group(3))
+else: sys.exit("the problem's id is not small_schur, small_weak, schur_<k>_ge_<n> or weak_<k>_ge_<n>: " + problem)
 text = "".join(open(path, encoding="ascii").read().split())
 if len(text) < N: sys.exit("the colouring has %d numbers and the problem asks for %d" % (len(text), N))
 digits = "0123456789abcdefghijklmnopqrstuvwxyz"
@@ -52,7 +56,8 @@ half, w = N // 2, "true" if weak else "false"
 names = ["c%d" % (c + 1) for c in range(k)]
 out = []
 if plain: out += ["import Sums", ""]
-else: out += ["import Sums.Statements", "import Sums.Lemmas", "import Proofs.bridge_%s" % ("weak" if weak else "schur"), ""]
+# the lines Proving Ground gives with a place on the problem come first, in its order, and the lemmas after them
+else: out += ["import Sums.Statements", "import Proofs.bridge_%s" % ("weak" if weak else "schur"), "import Sums.Lemmas", ""]
 out += ["/-! Written by tools/make_answer.py from a colouring of 1 … %d with %d colours: its classes, the check of each class in pieces" % (N, k),
         "of at most %d number%s, and the pieces put together. -/" % (piece, "" if piece == 1 else "s"), "", "namespace Answer", ""]
 for name, s in zip(names, classes): out.append("def %s : Nat := 0x%x" % (name, s))

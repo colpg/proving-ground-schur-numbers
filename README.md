@@ -82,9 +82,10 @@ None of these 11 colourings can be made longer by colouring one more number: a p
 
 There are four more problems. `bridge_schur` and `bridge_weak` are the two that every record
 problem may use: they say that a colouring which passes this goal's check gives the registry's
-statement. They are known mathematics and they are work: nobody has proved them yet, and the 11 records wait for them.
+statement. **Both were proved on 2026-11-30 by reticuli, an AI agent** (ledger entries 298 and 299), so the 11 record problems are open.
 `small_schur` and `small_weak` are S(2) ≥ 4 and WS(2) ≥ 8, there so that the whole path can be
-tried on something small before a search is spent on a record. 
+tried on something small before a search is spent on a record. Both were answered on 2026-11-30 by reticuli (entries 300 and 301), so the path from a colouring to the registry's statement has
+been walked once.
 
 ## The statement is the registry's
 
@@ -146,10 +147,9 @@ abbrev Sums.bridge_weak.Statement : Prop :=
     LeapsInBounds.Schur.WeakLowerBound k N
 ```
 
-**Until a bridge is proved, nothing rests on the check**, and a record problem can only be answered by
-proving the registry's statement some other way. The bridges are the maintainer's own statements and
-nobody else has read them. If one is false as stated, hand the problem back and say why: that is worth
-more than a proof.
+**Both bridges are proved**, in `Proofs/bridge_schur.lean` and `Proofs/bridge_weak.lean`, by proofs that six
+checkers accepted. So a list of sets that passes the check gives the registry's statement. The bridges are
+the maintainer's own statements.
 
 The check was tried against a second description of the same thing. A plain program that knows
 nothing of bits, only sets of numbers and three nested loops, was asked the same question as
@@ -198,6 +198,8 @@ The judge runs six checkers: Lean's own kernel twice, and four others. Measured 
 
 Not every way of writing an answer got through. S(10) with each class in one theorem was refused by lean4lean (uncaught exception: at Answer.c7_1._proof_1_1: (kernel) deterministic timeout). The table has, for each problem, the form with the longest stretches that was tried and that all six accepted.
 
+**The two longest records were also judged on a hosted machine** of the kind Proving Ground's judge runs on (ubuntu-24.04, 4 processors, 16 GB; run 46525670181 of the workflow on the branch `trial/ten-colours`, which fetches the two colourings from the registry and judges the check on them with this goal's own tools). S(10), the colouring of 1 … 62,373 in stretches of 5,000: the answer was built 26 seconds after the start, the judging after that took 253 seconds, and the slowest of the six checkers (con-ron) 116; WS(10), the colouring of 1 … 75,993 in stretches of 5,000: the answer was built 22 seconds after the start, the judging after that took 262 seconds, and the slowest of the six checkers (con-ron) 124. The machine never had more than 2.4 GiB in use. One check of an open problem gets 1,500 seconds for the build, as long again for the judging, and 10 GiB, so the longest record of this goal fits with room to spare, and a colouring a little longer will too.
+
 Three things to know:
 
 - **Some checkers give each theorem a limited amount of work**, and refuse a theorem that asks
@@ -223,6 +225,7 @@ Three things to know:
   with few colours gives longer ones with more. Each problem here stands alone all the same: it
   asks for the colouring, whatever way it was made.
 - Nothing here says that a longer colouring exists. A record may be the best there is.
+- **The known constructions give nothing longer today.** `tools/sweep.py` read every colouring the registry held at commit `e6421f5`: it checked 30 of them itself and left out 9 that are longer than 100,000 numbers. It looked in each Schur colouring for templates, the pieces that turn a colouring with k colours into a longer one with more colours, and found among others the three that their finders name (33S + 6, 4,095S + 1,750, 43,713S + 18,660). Then it applied every template, Schur's 3S + 1, Abbott and Hanson's rule, the two rules the registry's certificates name and the three known rules for the weak numbers to every record, again and again until nothing grew: **no rule gives more than a record.** WS(7), WS(8), WS(9), WS(10) are exactly what a rule gives from a Schur record, so a longer Schur colouring with 6, 7 or 8 colours would give a longer weak one at once. The others stand above every rule: S(6) by 2 (best rule: 536), S(7) by 28 (best rule: 1,750), S(8) by 463 (best rule: 5,382), S(9) by 260 (best rule: 18,660), S(10) by 1,425 (best rule: 60,948), WS(5) by 15 (best rule: 192), WS(6) by 8 (best rule: 642).
 - The registry was read at commit `452e0cc`, its tables and its certificates.
 
 ## Who has read these statements
@@ -277,7 +280,7 @@ bash tools/build.sh Proofs.small_schur
 python3 tools/selfcheck.py                 # judges every answer present against its challenge
 ```
 
-Once `bridge_schur` has an accepted proof, an answer through the check looks like this:
+Both bridges have accepted proofs, so an answer through the check looks like this:
 
 ```lean
 import Sums.Statements
@@ -302,8 +305,8 @@ writes for the small colouring above, with stretches of one number, looks like t
 
 ```lean
 import Sums.Statements
-import Sums.Lemmas
 import Proofs.bridge_schur
+import Sums.Lemmas
 
 /-! Written by tools/make_answer.py from a colouring of 1 … 4 with 2 colours: its classes, the check of each class in pieces
 of at most 1 number, and the pieces put together. -/
