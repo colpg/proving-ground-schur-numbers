@@ -1,0 +1,15 @@
+id = "weak_5_ge_208"
+kind = "settle"
+theorem = "Sums.weak_5_ge_208"
+statement = "Sums.weak_5_ge_208.Statement"
+level = "open"
+places = 3
+uses = ["bridge_weak"]
+fidelity = "unreviewed"
+note = "Open: nobody is known to have a colouring this long, and nobody is known to have ruled one out. The longest known colouring for WS(5) reaches 207. The registry credits it to F. Rowley, comment with a partition of [1,207] into 5 weakly sum-free sets, Sequence A072842 in the OEIS, 2025-08-29 (2025-08-29), with the colouring as the certificate weak-schur-5-lower-207.  The best upper bound in the registry is 1630. The registry Leaps in Bounds was read on 2026-11-30 at commit 452e0cc, its tables and its certificates. That colouring passes this goal's check, and one more number cannot be added to it in any colour. A proof gives a longer colouring: a list of 5 sets that passes `Sums.ok true` up to 208. The problem `bridge_weak` turns such a list into the registry's statement, and an answer may import its proof. A refutation proves that 207 is the exact value. `tools/make_answer.py` writes the answer from a colouring given as one character for each number: the classes, a theorem for each class or for each stretch of a class, and the lemmas of `Sums/Lemmas.lean` that join them. The record colouring written that way is a file of 1,891 bytes with 6 theorems for the kernel to evaluate, and the six checkers accepted it on the maintainer's machine, the slowest in 7 seconds. Some checkers give each theorem a limited amount of work, which is why a long colouring is checked in pieces. `native_decide` is not accepted. These records are moving, several of them in November 2026: look at the registry's certificates for a newer one before you spend time, and if you find one, an issue on this repository is worth more than an answer."
+
+[source]
+id = "Leaps in Bounds, weak-schur-5: 207, as the certificate weak-schur-5-lower-207; read 2026-11-30"
+address = "https://leapsinbounds.org/constants/weak-schur-5/"
+open_checked = 2026-11-30
+in_words = "Some colouring of 1 … 208 with 5 colours has no colour holding two different numbers and their sum. The longest colouring known reaches 207."

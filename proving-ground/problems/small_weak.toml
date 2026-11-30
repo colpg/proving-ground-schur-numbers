@@ -1,0 +1,14 @@
+id = "small_weak"
+kind = "prove"
+theorem = "Sums.small_weak"
+statement = "Sums.small_weak.Statement"
+level = "warm-up"
+places = 1
+uses = ["bridge_weak"]
+fidelity = "unreviewed"
+note = "A known result: WS(2) = 8. It is here so that the whole path can be tried on something small: write the two classes as numbers, `[0b100010110, 0b011101000]`, show that the list passes `Sums.ok true` up to 8 (one `decide` does it), and apply `bridge_weak`. An answer may import the proof of `bridge_weak`, and may also prove the statement by any other route."
+
+[source]
+id = "The weak Schur number WS(2) = 8; in the registry Leaps in Bounds as weak-schur-2, lower bound 8"
+address = "https://leapsinbounds.org/constants/weak-schur-2/"
+in_words = "Some colouring of 1 to 8 with two colours has no colour holding two different numbers and their sum. One is 1, 2, 4, 8 against 3, 5, 6, 7."

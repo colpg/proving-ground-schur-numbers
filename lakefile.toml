@@ -1,0 +1,25 @@
+name = "schur_goal"
+# A bare `lake build` builds only the statements and the lemmas. Answers are built by tools/build.sh,
+# inside a sandbox, because an answer can run code while it builds.
+defaultTargets = ["Sums"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+# The registry's statement file, copied unchanged from its repository.
+[[lean_lib]]
+name = "LeapsInBounds"
+globs = ["LeapsInBounds.+"]
+
+[[lean_lib]]
+name = "Sums"
+
+[[lean_lib]]
+name = "Problems"
+globs = ["Problems.+"]
+
+[[lean_lib]]
+name = "Proofs"
+globs = ["Proofs.+"]

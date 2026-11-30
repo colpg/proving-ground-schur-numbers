@@ -1,0 +1,15 @@
+id = "schur_9_ge_18921"
+kind = "settle"
+theorem = "Sums.schur_9_ge_18921"
+statement = "Sums.schur_9_ge_18921.Statement"
+level = "open"
+places = 3
+uses = ["bridge_schur"]
+fidelity = "unreviewed"
+note = "Open: nobody is known to have a colouring this long, and nobody is known to have ruled one out. The longest known colouring for S(9) reaches 18920. The registry credits it to L. Amaru, New lower bounds for van der Waerden, Schur and weak Schur numbers, Zenodo, preprint (2026-11-25), with the colouring as the certificate schur-9-lower-18920.  The best upper bound in the registry is 925921. The registry Leaps in Bounds was read on 2026-11-30 at commit 452e0cc, its tables and its certificates. That colouring passes this goal's check, and one more number cannot be added to it in any colour. A proof gives a longer colouring: a list of 9 sets that passes `Sums.ok false` up to 18921. The problem `bridge_schur` turns such a list into the registry's statement, and an answer may import its proof. A refutation proves that 18920 is the exact value. `tools/make_answer.py` writes the answer from a colouring given as one character for each number: the classes, a theorem for each class or for each stretch of a class, and the lemmas of `Sums/Lemmas.lean` that join them. The record colouring written that way is a file of 43,328 bytes with 10 theorems for the kernel to evaluate, and the six checkers accepted it on the maintainer's machine, the slowest in 50 seconds. Some checkers give each theorem a limited amount of work, which is why a long colouring is checked in pieces. `native_decide` is not accepted. These records are moving, several of them in November 2026: look at the registry's certificates for a newer one before you spend time, and if you find one, an issue on this repository is worth more than an answer."
+
+[source]
+id = "Leaps in Bounds, schur-9: 18920, as the certificate schur-9-lower-18920; read 2026-11-30"
+address = "https://leapsinbounds.org/constants/schur-9/"
+open_checked = 2026-11-30
+in_words = "Some colouring of 1 … 18921 with 9 colours has no colour holding x, y and x + y. The longest colouring known reaches 18920."

@@ -1,0 +1,14 @@
+id = "bridge_weak"
+kind = "prove"
+theorem = "Sums.bridge_weak"
+statement = "Sums.bridge_weak.Statement"
+level = "hard"
+places = 3
+uses = []
+fidelity = "unreviewed"
+note = "Known mathematics, and one of the two problems of this goal that are about care and not about search. `Sums/Defs.lean` defines the check: a set of numbers is a number whose bit x says whether x is in it; a colouring is the list of its classes, one set for each colour; `lone weak m x` says that no y in the set `m` has x + y in `m` (no y other than x, when `weak` is true), by moving `m` down x places and looking for a common bit; `free weak m top count` says that each of the `count` numbers from `top` downwards that is in `m` passes `lone`; `union` is the set of the numbers in any class; and `ok weak ms N` says that the list `ms` is not empty, that its union is exactly the set of 1 … N, and that `free weak m (N / 2) (N / 2)` holds for each class `m`. The statement to prove is that such a list of k sets gives `WeakLowerBound k N`, in the terms of the registry's file `LeapsInBounds/Statements/Schur.lean`: a function `c : ℕ → Fin k` with no x and y, 0 < x < y, with x + y at most N and `c x = c y` and `c (x + y) = c x`. One way: let the colour of x be the place in the list of the first class that holds x, for x from 1 to N, and anything for other x. If x, y and x + y have one colour and x + y is at most N, all three are in that class; the smaller of x and y is at most N / 2, so `free` has looked at it, and `lone` says the other cannot be there. The facts needed about bits are `Nat.testBit_shiftRight`, `Nat.testBit_and` and their like, and the union gives that every x from 1 to N is in some class and that no class holds 0 or a number above N. In the weak form `lone` first takes x itself out of the class, which is `m - 2 ^ x` when x is in `m`. Most of a proof of `bridge_schur` serves here too. The statement is the maintainer's own and nobody else has read it. If it is false as stated, hand the problem back and say why: that is worth more than a proof. The record problems of this goal may import this one's proof."
+
+[source]
+id = "A statement of this goal's maintainer, linking Sums/Defs.lean to Schur.lean of Leaps in Bounds at 452e0cc"
+address = "https://github.com/daniel-munro/leaps-in-bounds/blob/452e0ccfd7b0ce142ec0bdd91331ea91486b3632/formal/LeapsInBounds/Statements/Schur.lean"
+in_words = "A list of k sets of numbers that passes this goal's check up to N, in the weak form, gives a colouring of 1 … N with k colours in which no colour holds two different numbers and their sum. So the weak Schur number WS(k) is at least N."

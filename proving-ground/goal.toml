@@ -1,0 +1,11 @@
+title = "Schur and weak Schur numbers: a colouring longer than the longest known, for 5 to 10 colours"
+licence = "Apache-2.0"
+statements = "Sums.Statements"
+# The records to beat, and the two small known cases. The two bridges are what they may use.
+roots = ["small_schur", "small_weak", "schur_6_ge_539", "schur_7_ge_1779", "schur_8_ge_5846", "schur_9_ge_18921", "schur_10_ge_62374", "weak_5_ge_208", "weak_6_ge_651", "weak_7_ge_2155", "weak_8_ge_7115", "weak_9_ge_23383", "weak_10_ge_75994"]
+permitted_axioms = ["propext", "Quot.sound", "Classical.choice"]
+may_import = ["Sums", "Mathlib"]
+# Where a new record is reported: the registry, as a certificate in its own format.
+report_to = [
+  { kind = "registry", address = "https://github.com/daniel-munro/leaps-in-bounds" },
+]
