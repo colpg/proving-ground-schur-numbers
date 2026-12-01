@@ -38,7 +38,9 @@ submitting an answer work.
 
 It is also crowded, which is the other side of "moving": look at the registry before you spend
 time, at its certificates as well as its tables, and expect a record to fall while you work. A
-job in this repository reads both every day and opens an issue when one has moved.
+job in this repository is set to read both every day and opens an issue when one has moved.
+[Its runs](https://github.com/colpg/proving-ground-schur-numbers/actions/workflows/sources.yml) show when it last ran. A scheduled
+run can fail to happen: on 2026-12-01 none did, and the maintainer started it by hand.
 
 ## The problems
 
